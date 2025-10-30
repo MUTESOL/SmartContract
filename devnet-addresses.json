@@ -1,0 +1,22 @@
+{
+  "network": "devnet",
+  "cluster": "https://api.devnet.solana.com",
+  "programId": "4Ho2aKGXYt4ZyS6qpkxy2xpYpbWJGDQq4grrcnLpJnNR",
+  "globalState": "Bgrmt9k33JTLVG2cxs6iXmfrznjwDfZ2D6DfoNkFt8HN",
+  "treasury": "KoMsP3JY27Uk4Ufvuaoi8gggpbemGnYtxawPWDggepK",
+  "rewardPool": "HtbyQ8nqi8WZewdaj9kmEukJsTtZ4iEcnVojCu9QqCzs",
+  "tokens": {
+    "usdc": {
+      "mint": "ATfRmV4crskH4kM8LWnRBbXUJvGYtmq21Aivyi2EeKVW",
+      "savingsMint": "J6KPPT3bfT9EpWKQuk1y3aWv1UZ9mm9edjRmK32yv516",
+      "config": "CzaXXwPoUVuJV6EHvWYyHe2peN8UoTgektamy4YxKrKD",
+      "faucet": "4XTmTehdh9gyQsypWcU29gcFbBebG2a2G9mou37fLirE"
+    },
+    "idrx": {
+      "mint": "H4eKxcnt1WMrWwMxSpusYsR79apGVnC26xD6VbCazsw4",
+      "savingsMint": "7YZdNVBAyszLzTgKrvFvr4AQf64DqqsN26upwasdE1yg",
+      "config": "Df2oV1WVx5KNnN7SgGXpAsLsz5J93vHJ6LAKSJ18jpY9",
+      "faucet": "DcpS6FqWFgw5LCmtMQdNQoKxj47KwSQ1qwPwEf833aTE"
+    }
+  }
+}

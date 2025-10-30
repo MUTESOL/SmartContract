@@ -12,6 +12,8 @@ import {
   createMint,
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token";
+import * as fs from "fs";
+import * as os from "os";
 
 /**
  * Deployment script for StackSave on Solana Devnet
@@ -25,13 +27,23 @@ import {
  */
 
 async function main() {
-  // Setup
-  const provider = anchor.AnchorProvider.env();
+  // Setup - Read configuration from Anchor.toml
+  const walletPath = "~/.config/solana/id.json".replace("~", os.homedir());
+  const walletKeypair = Keypair.fromSecretKey(
+    new Uint8Array(JSON.parse(fs.readFileSync(walletPath, "utf-8")))
+  );
+
+  const connection = new anchor.web3.Connection(
+    "https://api.devnet.solana.com",
+    "confirmed"
+  );
+  const wallet = new anchor.Wallet(walletKeypair);
+  const provider = new anchor.AnchorProvider(connection, wallet, {
+    commitment: "confirmed",
+  });
   anchor.setProvider(provider);
 
   const program = anchor.workspace.ScSolana as Program<ScSolana>;
-  const connection = provider.connection;
-  const wallet = provider.wallet as anchor.Wallet;
 
   console.log("🚀 Starting StackSave Solana Deployment on Devnet");
   console.log("=".repeat(60));
@@ -75,11 +87,9 @@ async function main() {
     const tx1 = await program.methods
       .initialize(200) // 2% early withdrawal penalty
       .accounts({
-        globalState,
         authority: wallet.publicKey,
         treasury: treasury.publicKey,
         rewardPool: rewardPool.publicKey,
-        systemProgram: SystemProgram.programId,
       })
       .rpc();
 
@@ -146,14 +156,10 @@ async function main() {
 
   try {
     const tx2 = await program.methods
-      .initializeSavingsMint(6)
+      .initializeSavingsMint(CURRENCY_ID_USDC, 6)
       .accounts({
         savingsTokenMint: sUsdcMint,
-        globalState,
         payer: wallet.publicKey,
-        tokenProgram: TOKEN_PROGRAM_ID,
-        systemProgram: SystemProgram.programId,
-        rent: anchor.web3.SYSVAR_RENT_PUBKEY,
       })
       .rpc();
 
@@ -161,14 +167,10 @@ async function main() {
     console.log(`Transaction: ${tx2}`);
 
     const tx3 = await program.methods
-      .initializeSavingsMint(6)
+      .initializeSavingsMint(CURRENCY_ID_IDRX, 6)
       .accounts({
         savingsTokenMint: sIdrxMint,
-        globalState,
         payer: wallet.publicKey,
-        tokenProgram: TOKEN_PROGRAM_ID,
-        systemProgram: SystemProgram.programId,
-        rent: anchor.web3.SYSVAR_RENT_PUBKEY,
       })
       .rpc();
 
@@ -206,12 +208,9 @@ async function main() {
         1750  // 17.5% Pro High APY
       )
       .accounts({
-        globalState,
         currencyConfig: usdcConfig,
         baseTokenMint: usdcMint,
         savingsTokenMint: sUsdcMint,
-        authority: wallet.publicKey,
-        systemProgram: SystemProgram.programId,
       })
       .rpc();
 
@@ -230,12 +229,9 @@ async function main() {
         1750  // 17.5% Pro High APY
       )
       .accounts({
-        globalState,
         currencyConfig: idrxConfig,
         baseTokenMint: idrxMint,
         savingsTokenMint: sIdrxMint,
-        authority: wallet.publicKey,
-        systemProgram: SystemProgram.programId,
       })
       .rpc();
 
@@ -271,10 +267,8 @@ async function main() {
         10                          // 10 claims per day max
       )
       .accounts({
-        faucetConfig: usdcFaucet,
         tokenMint: usdcMint,
         authority: wallet.publicKey,
-        systemProgram: SystemProgram.programId,
       })
       .rpc();
 
@@ -290,10 +284,8 @@ async function main() {
         10                                // 10 claims per day max
       )
       .accounts({
-        faucetConfig: idrxFaucet,
         tokenMint: idrxMint,
         authority: wallet.publicKey,
-        systemProgram: SystemProgram.programId,
       })
       .rpc();
 
@@ -365,7 +357,6 @@ async function main() {
     },
   };
 
-  const fs = require("fs");
   fs.writeFileSync(
     "devnet-addresses.json",
     JSON.stringify(addresses, null, 2)
